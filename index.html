@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mineral Exploration in India - Interactive Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f5f7fa;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .container {
+            display: flex;
+            max-width: 1400px;
+            margin: 0 auto;
+            gap: 2rem;
+            padding: 2rem;
+        }
+        
+        .sidebar {
+            width: 300px;
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+        }
+        
+        .main-content {
+            flex: 1;
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .nav-item {
+            padding: 0.75rem 1rem;
+            margin: 0.25rem 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-item:hover {
+            background: #f0f4f8;
+            border-left-color: #3498db;
+        }
+        
+        .nav-item.active {
+            background: #e8f4f8;
+            border-left-color: #2980b9;
+            font-weight: 600;
+        }
+        
+        .content-section {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card h3 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-card p {
+            opacity: 0.9;
+        }
+        
+        .timeline {
+            position: relative;
+            padding: 1rem 0;
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding: 1rem 0 1rem 3rem;
+            border-left: 2px solid #e0e6ed;
+            margin-left: 1rem;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 1.5rem;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #3498db;
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px #e0e6ed;
+        }
+        
+        .timeline-item h4 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .minerals-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        .minerals-table th {
+            background: #34495e;
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .minerals-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e0e6ed;
+        }
+        
+        .minerals-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .challenge-card {
+            background: #f8f9fa;
+            border-left: 4px solid #e74c3c;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-radius: 5px;
+        }
+        
+        .challenge-card h4 {
+            color: #e74c3c;
+            margin-bottom: 0.5rem;
+        }
+        
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s ease;
+            margin-right: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+        }
+        
+        .btn.secondary {
+            background: #95a5a6;
+        }
+        
+        .btn.secondary:hover {
+            background: #7f8c8d;
+        }
+        
+        .info-box {
+            background: #ecf0f1;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+        
+        .info-box h4 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .greenfield-brownfield {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        
+        .field-card {
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .greenfield {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            color: white;
+        }
+        
+        .brownfield {
+            background: linear-gradient(135deg, #fc4a1a, #f7b733);
+            color: white;
+        }
+        
+        .search-box {
+            margin-bottom: 1rem;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .close {
+            float: right;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #aaa;
+        }
+        
+        .close:hover {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>Mineral Exploration in India at a Glance</h1>
+        <p>Geological Survey of India - Comprehensive Dashboard</p>
+    </header>
+    
+    <div class="container">
+        <aside class="sidebar">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search content..." onkeyup="searchContent()">
+            </div>
+            <nav>
+                <div class="nav-item active" onclick="showSection('overview')">Overview</div>
+                <div class="nav-item" onclick="showSection('history')">Historical Timeline</div>
+                <div class="nav-item" onclick="showSection('discoveries')">Major Discoveries</div>
+                <div class="nav-item" onclick="showSection('exploration')">Exploration Stages</div>
+                <div class="nav-item" onclick="showSection('minerals')">Mineral Resources</div>
+                <div class="nav-item" onclick="showSection('greenfield')">Greenfield vs Brownfield</div>
+                <div class="nav-item" onclick="showSection('challenges')">Challenges</div>
+                <div class="nav-item" onclick="showSection('belts')">Mineral Belts</div>
+                <div class="nav-item" onclick="showSection('future')">Future Initiatives</div>
+            </nav>
+        </aside>
+        
+        <main class="main-content">
+            <!-- Overview Section -->
+            <section id="overview" class="content-section active">
+                <h2>Overview</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>0.57M km²</h3>
+                        <p>Geological Potential Area</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>54+</h3>
+                        <p>Major Mineral Belts</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>165B tons</h3>
+                        <p>National Energy Resources</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>98%</h3>
+                        <p>Geological Mapping Complete</p>
+                    </div>
+                </div>
+                
+                <div class="info-box">
+                    <h4>About GSI's Mineral Exploration</h4>
+                    <p>The Geological Survey of India (GSI) has been at the forefront of mineral exploration since its establishment in 1851. This comprehensive document outlines India's mineral exploration journey, from pre-independence discoveries to modern challenges in finding deep-seated deposits.</p>
+                    <p>The document covers:</p>
+                    <ul style="margin-left: 2rem; margin-top: 0.5rem;">
+                        <li>Chronological advancement in mineral exploration</li>
+                        <li>Major discoveries and their impact on India's industrial growth</li>
+                        <li>Exploration methodologies and stages (G1-G4)</li>
+                        <li>Challenges in greenfield and brownfield exploration</li>
+                        <li>Future initiatives including UNCOVER projects</li>
+                    </ul>
+                </div>
+                
+                <button class="btn" onclick="showSection('history')">Explore Timeline →</button>
+                <button class="btn secondary" onclick="showModal('document-info')">Document Info</button>
+            </section>
+            
+            <!-- Historical Timeline Section -->
+            <section id="history" class="content-section">
+                <h2>Historical Timeline</h2>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <h4>Pre-Independence (1851-1947)</h4>
+                        <p>British geoscientists discovered major coalfields, iron ore belts, limestone, and oil springs of Assam. Classical discoveries led to establishment of Tata Iron & Steel Company.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>1947-1999</h4>
+                        <p>Major discoveries: Khetri Copper, East Coast Bauxite, Hutti Gold, Bailadila Iron Ore, Malanjkhand Copper, Sukinda Chromite. Formation of specialized institutions like MECL, AMD.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>1999-2015 (UNFC Era)</h4>
+                        <p>Adoption of UNFC-1999 system for mineral classification. Systematic exploration following G4 to G1 stages.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>2016-Present (MEMC Rules)</h4>
+                        <p>Implementation of Minerals (Evidence of Mineral Contents) Rules, 2015. Focus on deep-seated and concealed deposits.</p>
+                    </div>
+                </div>
+                
+                <div class="info-box" style="margin-top: 2rem;">
+                    <h4>Key Milestones</h4>
+                    <ul style="margin-left: 2rem;">
+                        <li><strong>1877:</strong> First geological map of India published</li>
+                        <li><strong>1972:</strong> MECL established for detailed exploration</li>
+                        <li><strong>1999:</strong> Introduction of Reconnaissance Permit system</li>
+                        <li><strong>2016:</strong> National Mineral Exploration Policy launched</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <!-- Major Discoveries Section -->
+            <section id="discoveries" class="content-section">
+                <h2>Major Discoveries</h2>
+                <p>GSI has made numerous significant mineral discoveries that have shaped India's industrial landscape:</p>
+                
+                <h3 style="margin-top: 1.5rem;">Key Statistics</h3>
+                <div class="stats-grid" style="margin-bottom: 2rem;">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #ee9ca7, #ffdde1);">
+                        <h3>77+</h3>
+                        <p>Major discoveries since 1947</p>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #a8edea, #fed6e3);">
+                        <h3>100+</h3>
+                        <p>Kimberlite pipes discovered</p>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #d299c2, #fef9d7);">
+                        <h3>24</h3>
+                        <p>Diamondiferous kimberlites</p>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #89f7fe, #66a6ff);">
+                        <h3>10,000+ kg</h3>
+                        <p>Gold discovered</p>
+                    </div>
+                </div>
+                
+                <table class="minerals-table">
+                    <thead>
+                        <tr>
+                            <th>Discovery</th>
+                            <th>Location</th>
+                            <th>Year</th>
+                            <th>Resources</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Khetri Copper</td>
+                            <td>Rajasthan</td>
+                            <td>1947</td>
+                            <td>94.8 million tonnes</td>
+                        </tr>
+                        <tr>
+                            <td>Dalli-Rajhara Iron</td>
+                            <td>Chhattisgarh</td>
+                            <td>1949</td>
+                            <td>245 million tonnes</td>
+                        </tr>
+                        <tr>
+                            <td>Hutti Gold</td>
+                            <td>Karnataka</td>
+                            <td>1956</td>
+                            <td>>3,500 kg gold</td>
+                        </tr>
+                        <tr>
+                            <td>Bailadila Iron</td>
+                            <td>Madhya Pradesh</td>
+                            <td>1959</td>
+                            <td>494.8 million tonnes</td>
+                        </tr>
+                        <tr>
+                            <td>Sukinda Chromite</td>
+                            <td>Odisha</td>
+                            <td>1962</td>
+                            <td>189 million tonnes</td>
+                        </tr>
+                        <tr>
+                            <td>Malanjkhand Copper</td>
+                            <td>Madhya Pradesh</td>
+                            <td>1966</td>
+                            <td>236.4 million tonnes</td>
+                        </tr>
+                        <tr>
+                            <td>Mangampeta Baryte</td>
+                            <td>Andhra Pradesh</td>
+                            <td>1971</td>
+                            <td>68.5 million tonnes</td>
+                        </tr>
+                        <tr>
+                            <td>East Coast Bauxite</td>
+                            <td>Multiple States</td>
+                            <td>1975</td>
+                            <td>2,000 million tonnes</td>
+                        </tr>
+                        <tr>
+                            <td>Kudremukh Iron</td>
+                            <td>Karnataka</td>
+                            <td>1976</td>
+                            <td>1,233 million tonnes</td>
+                        </tr>
+                        <tr>
+                            <td>Nagaur-Sriganganagar Potash</td>
+                            <td>Rajasthan</td>
+                            <td>1988</td>
+                            <td>2,475 million tonnes</td>
+                        </tr>
+                        <tr>
+                            <td>Bhukia Gold</td>
+                            <td>Rajasthan</td>
+                            <td>1990</td>
+                            <td>83.6 million tonnes ore</td>
+                        </tr>
+                        <tr>
+                            <td>Litang Valley Limestone</td>
+                            <td>Meghalaya</td>
+                            <td>1992</td>
+                            <td>8,116 million tonnes</td>
+                        </tr>
+                        <tr>
+                            <td>Baula-Nausahi PGM</td>
+                            <td>Odisha</td>
+                            <td>1993</td>
+                            <td>14.2 million tonnes</td>
+                        </tr>
+                        <tr>
+                            <td>Beku Cesium</td>
+                            <td>West Bengal</td>
+                            <td>1995</td>
+                            <td>0.12 million tonnes</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <h3 style="margin-top: 2rem;">Pre-Independence Major Discoveries</h3>
+                <div class="info-box">
+                    <p>During the British period (1851-1947), GSI made several classical discoveries:</p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                        <li><strong>Major Coalfields:</strong> Raniganj (WB), Jharia, Bokaro (Jharkhand), Godavari (AP)</li>
+                        <li><strong>Iron & Steel Belt:</strong> Discoveries in Singhbhum belt led to establishment of Tata Steel</li>
+                        <li><strong>High-grade deposits:</strong> Chromite & Magnesite in Salem district (1891)</li>
+                        <li><strong>Manganese:</strong> Central India deposits by Fermor (1909)</li>
+                        <li><strong>Petroleum:</strong> Oil springs in Assam, Yanangyaung Oil Field in Burma</li>
+                    </ul>
+                </div>
+                
+                <h3 style="margin-top: 2rem;">Recent Discoveries (2000-2017)</h3>
+                <div class="info-box">
+                    <ul style="margin-left: 1.5rem;">
+                        <li>Coal resources enhanced by 36.1 billion tonnes</li>
+                        <li>Lignite resources increased by 3 billion tonnes</li>
+                        <li>Multiple kimberlite fields in Chhattisgarh and AP</li>
+                        <li>Significant REE occurrences in carbonatite complexes</li>
+                        <li>Deep-seated deposits through geophysical surveys</li>
+                    </ul>
+                </div>
+                
+                <button class="btn" style="margin-top: 1.5rem;" onclick="showModal('all-discoveries')">View Complete List of 77+ Discoveries</button>
+            </section>
+            
+            <!-- Exploration Stages Section -->
+            <section id="exploration" class="content-section">
+                <h2>Exploration Stages (MEMC 2015)</h2>
+                
+                <div class="info-box" style="margin-bottom: 1.5rem;">
+                    <h4>Standard Operating Procedure</h4>
+                    <p>GSI adopted UNFC-1999 system and updated SOP in 2011. Exploration conducted in stages of increasing detail, generating resources with defined geological assurance.</p>
+                </div>
+                
+                <div style="display: grid; gap: 1rem; margin-top: 1rem;">
+                    <div class="info-box">
+                        <h4>G4 - Reconnaissance Survey (334)</h4>
+                        <p><strong>Objective:</strong> Identify mineralized areas worthy of further investigation</p>
+                        <p><strong>Methods:</strong></p>
+                        <ul style="margin-left: 1.5rem;">
+                            <li>Regional geological studies & mapping (1:50,000 scale)</li>
+                            <li>Satellite imagery/remote sensing</li>
+                            <li>Airborne geophysical surveys</li>
+                            <li>Random grab/chip/channel sampling</li>
+                            <li>Geological inference and extrapolation</li>
+                        </ul>
+                        <p><strong>Resource Category:</strong> Reconnaissance Mineral Resource</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>G3 - Preliminary Exploration (333)</h4>
+                        <p><strong>Objective:</strong> Narrow down areas of enhanced mineral potential</p>
+                        <p><strong>Methods:</strong></p>
+                        <ul style="margin-left: 1.5rem;">
+                            <li>Geological mapping (1:25,000 to 1:10,000 scale)</li>
+                            <li>Outcrop identification</li>
+                            <li>Geophysical and geochemical studies</li>
+                            <li>Limited wide-spaced pitting/trenching/drilling</li>
+                            <li>Systematic sampling from pits/trenches/outcrops</li>
+                        </ul>
+                        <p><strong>Resource Category:</strong> Inferred Mineral Resource</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>G2 - General Exploration (332)</h4>
+                        <p><strong>Objective:</strong> Initial delineation of identified deposit</p>
+                        <p><strong>Methods:</strong></p>
+                        <ul style="margin-left: 1.5rem;">
+                            <li>Surface mapping (1:4,000-1:5,000 scale)</li>
+                            <li>Closely spaced sampling for continuity</li>
+                            <li>Mineralogical tests on laboratory scale</li>
+                            <li>Limited interpolation based on investigations</li>
+                            <li>Bulk density measurements</li>
+                        </ul>
+                        <p><strong>Resource Category:</strong> Indicated Mineral Resource</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>G1 - Detailed Exploration (331)</h4>
+                        <p><strong>Objective:</strong> Detailed 3D delineation of known deposit</p>
+                        <p><strong>Methods:</strong></p>
+                        <ul style="margin-left: 1.5rem;">
+                            <li>Mapping at 1:2,000 or larger scale</li>
+                            <li>Sampling from boreholes, shafts, tunnels</li>
+                            <li>Closely spaced sampling grids</li>
+                            <li>Processing tests with bulk sampling</li>
+                            <li>High degree of accuracy established</li>
+                        </ul>
+                        <p><strong>Resource Category:</strong> Measured Mineral Resource</p>
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 2rem;">Main Geological Parameters</h3>
+                <div class="info-box">
+                    <ol style="margin-left: 1.5rem;">
+                        <li><strong>Aerial reconnaissance:</strong> Satellite/remote sensing/airborne surveys</li>
+                        <li><strong>Topographic & Geological survey:</strong> Scale varies by stage (1:50,000 to 1:2,000)</li>
+                        <li><strong>Ground Geophysical/Geochemical:</strong> Appropriate techniques as needed</li>
+                        <li><strong>Technological:</strong> Sampling from outcrops, trenches, pits, drill holes</li>
+                        <li><strong>Sampling & sub-sampling:</strong> Random to systematic based on stage</li>
+                        <li><strong>Assay data:</strong> Analysis of major radicals and byproducts</li>
+                        <li><strong>Petrographic studies:</strong> Rock types and mineral assemblages</li>
+                        <li><strong>Bulk density study:</strong> Account for voids and porosity</li>
+                        <li><strong>Bulk Sampling:</strong> For beneficiation studies if needed</li>
+                        <li><strong>Environmental setting:</strong> Infrastructure and baseline data</li>
+                    </ol>
+                </div>
+                
+                <div class="challenge-card" style="margin-top: 2rem;">
+                    <h4>Important Notes</h4>
+                    <p>• Depth continuity limited to direct evidence of mineralization<br>
+                    • Lateral extension ≤50% of grid spacing<br>
+                    • All exploration samples preserved for future use<br>
+                    • Drill technique depends on rock type for maximum recovery</p>
+                </div>
+            </section>
+            
+            <!-- Mineral Resources Section -->
+            <section id="minerals" class="content-section">
+                <h2>Mineral Resources Status</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+                        <h3>14,000 MT</h3>
+                        <p>Iron Ore Resources</p>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">
+                        <h3>2,600 MT</h3>
+                        <p>Bauxite Resources</p>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #fa709a, #fee140);">
+                        <h3>530 MT</h3>
+                        <p>Lead-Zinc Resources</p>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #30cfd0, #330867);">
+                        <h3>146 MT</h3>
+                        <p>Chromite Resources</p>
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 2rem;">Resource Categories</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                    <div class="info-box">
+                        <h4>Adequate Resources</h4>
+                        <ul style="margin-left: 1.5rem;">
+                            <li>Limestone (84,000 MT)</li>
+                            <li>Thermal Coal (165 Billion tons)</li>
+                            <li>Iron Ore (14,000 MT)</li>
+                            <li>Dolomite</li>
+                            <li>Barite (68.5 MT - Mangampeta)</li>
+                            <li>Bauxite (2,600+ MT)</li>
+                            <li>Dimension Stones</li>
+                            <li>Manganese (180 MT)</li>
+                            <li>Graphite</li>
+                        </ul>
+                    </div>
+                    <div class="info-box">
+                        <h4>Deficient/Scarce Resources</h4>
+                        <ul style="margin-left: 1.5rem;">
+                            <li>Coking Coal</li>
+                            <li>Copper (600+ MT ore)</li>
+                            <li>Gold (160 MT ore)</li>
+                            <li>Diamond (100+ kimberlite pipes)</li>
+                            <li>Rare Earth Elements</li>
+                            <li>Lithium</li>
+                            <li>Platinum Group Elements (15 MT)</li>
+                            <li>Tungsten (65,699 tons metal)</li>
+                            <li>Molybdenum (15 MT)</li>
+                            <li>Cesium (0.109 MT)</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 2rem;">Mineral Occurrences by State</h3>
+                <div class="minerals-table" style="max-height: 400px; overflow-y: auto;">
+                    <table class="minerals-table">
+                        <thead>
+                            <tr>
+                                <th>Mineral</th>
+                                <th>State/Location</th>
+                                <th>Geological Formation</th>
+                                <th>Host Rock</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Chromite</td>
+                                <td>Odisha (Sukinda)</td>
+                                <td>Iron Ore Supergroup</td>
+                                <td>Serpentinised ultrabasics</td>
+                            </tr>
+                            <tr>
+                                <td>Copper</td>
+                                <td>Rajasthan (Khetri)</td>
+                                <td>Delhi Supergroup</td>
+                                <td>Garnetiferous chlorite schists</td>
+                            </tr>
+                            <tr>
+                                <td>Gold</td>
+                                <td>Karnataka (Kolar, Hutti)</td>
+                                <td>Dharwar</td>
+                                <td>Quartz veins in greenstone belts</td>
+                            </tr>
+                            <tr>
+                                <td>Diamond</td>
+                                <td>Madhya Pradesh (Panna)</td>
+                                <td>Vindhyans</td>
+                                <td>Kimberlite pipes & conglomerates</td>
+                            </tr>
+                            <tr>
+                                <td>Iron Ore</td>
+                                <td>Odisha-Jharkhand</td>
+                                <td>Iron Ore Group</td>
+                                <td>Banded Iron Formation</td>
+                            </tr>
+                            <tr>
+                                <td>Bauxite</td>
+                                <td>East Coast (AP, Odisha)</td>
+                                <td>Tertiary to Recent</td>
+                                <td>Laterite profiles</td>
+                            </tr>
+                            <tr>
+                                <td>Lead-Zinc</td>
+                                <td>Rajasthan (Zawar, Agucha)</td>
+                                <td>Aravalli</td>
+                                <td>Dolomite, limestone</td>
+                            </tr>
+                            <tr>
+                                <td>Manganese</td>
+                                <td>Maharashtra-MP Belt</td>
+                                <td>Sausar</td>
+                                <td>Mica schist, phyllite</td>
+                            </tr>
+                            <tr>
+                                <td>Tungsten</td>
+                                <td>Rajasthan (Degana)</td>
+                                <td>Archaean</td>
+                                <td>Granite quartz veins</td>
+                            </tr>
+                            <tr>
+                                <td>PGE</td>
+                                <td>Odisha (Baula-Nausahi)</td>
+                                <td>Archaean</td>
+                                <td>Ultramafic complex</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <h3 style="margin-top: 2rem;">Cumulative Resource Growth</h3>
+                <div class="info-box">
+                    <h4>Resource Enhancement Since 1955</h4>
+                    <ul style="margin-left: 1.5rem;">
+                        <li><strong>Iron:</strong> 5,000 MT (1955) → 14,000 MT (2000)</li>
+                        <li><strong>Bauxite:</strong> 254 MT (1955) → 2,631 MT (2000)</li>
+                        <li><strong>Lead-Zinc:</strong> 4.8 MT (1955) → 531 MT (2000)</li>
+                        <li><strong>Copper:</strong> 3.4 MT (1955) → 512 MT (2000)</li>
+                        <li><strong>Gold Ore:</strong> 4 MT (1955) → 54 MT (2000)</li>
+                        <li><strong>Chromite:</strong> 3.4 MT (1955) → 146 MT (2000)</li>
+                        <li><strong>Manganese:</strong> 20 MT (1955) → 155 MT (2000)</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <!-- Greenfield vs Brownfield Section -->
+            <section id="greenfield" class="content-section">
+                <h2>Greenfield vs Brownfield Exploration</h2>
+                
+                <div class="greenfield-brownfield">
+                    <div class="field-card greenfield">
+                        <h3>Greenfield Exploration</h3>
+                        <p>Searching for deposits in new & virgin geographical areas</p>
+                        <ul style="margin-top: 1rem; margin-left: 1.5rem;">
+                            <li>High risk, high reward</li>
+                            <li>Relies on ore genesis models</li>
+                            <li>Areas: Deccan Volcanic Province, Bundelkhand Craton</li>
+                            <li>Covers ~5 lakh sq. km of unexplored terrain</li>
+                        </ul>
+                    </div>
+                    <div class="field-card brownfield">
+                        <h3>Brownfield Exploration</h3>
+                        <p>Conducted near known ore deposits/mines</p>
+                        <ul style="margin-top: 1rem; margin-left: 1.5rem;">
+                            <li>Lower risk</li>
+                            <li>Uses existing infrastructure</li>
+                            <li>Focus on depth and lateral extensions</li>
+                            <li>Major mineral belts identified</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 2rem;">Major Greenfield Areas</h3>
+                <div class="challenge-card">
+                    <h4>Deccan Volcanic Province</h4>
+                    <p>~5 lakh sq. km area yet to be explored for Ni-PGE mineralization. Comparable to Siberian Traps in mineral potential.</p>
+                </div>
+                <div class="challenge-card">
+                    <h4>Bundelkhand Craton</h4>
+                    <p>~29,000 sq. km area with pyrophyllite-diaspore deposits indicating potential porphyry sulphide mineralization.</p>
+                </div>
+                <div class="challenge-card">
+                    <h4>Covered Terrains</h4>
+                    <p>Large areas in Rajasthan, Gujarat, Haryana, UP covered by sediments with basement depths 80-150m.</p>
+                </div>
+            </section>
+            
+            <!-- Challenges Section -->
+            <section id="challenges" class="content-section">
+                <h2>Exploration Challenges</h2>
+                
+                <div class="challenge-card">
+                    <h4>Deep-seated Deposits (Below 300m)</h4>
+                    <p>Most surface deposits exhausted; need to explore below 300m depth. Technology exists for up to 2500m but requires:</p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                        <li>High capital investment</li>
+                        <li>Advanced geophysical methods (Deep Seismic Reflection Survey)</li>
+                        <li>Magneto-telluric surveys to Moho depth</li>
+                        <li>Integration of multi-disciplinary data</li>
+                    </ul>
+                </div>
+                
+                <div class="challenge-card">
+                    <h4>Cover Sediments & Volcanic Rocks</h4>
+                    <p>Large areas covered by:</p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                        <li><strong>Deccan Volcanic Province:</strong> ~5 lakh sq. km younger volcanic cover</li>
+                        <li><strong>Windblown sands:</strong> 80-150m depth in Rajasthan</li>
+                        <li><strong>Unclassified sediments:</strong> Covering basement in Gujarat, UP, Haryana, Bihar</li>
+                        <li><strong>Regolith:</strong> Thick weathering profiles masking mineralization</li>
+                    </ul>
+                </div>
+                
+                <div class="challenge-card">
+                    <h4>Strategic & Critical Minerals Deficiency</h4>
+                    <p>India faces deficiency in minerals critical for modern technology:</p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                        <li><strong>Energy Critical:</strong> Lithium, Cobalt, Nickel, Uranium</li>
+                        <li><strong>Clean Energy:</strong> Gallium, Germanium, Selenium, Indium, Tellurium</li>
+                        <li><strong>Strategic:</strong> REE, Nb-Ta, Tungsten, Molybdenum</li>
+                        <li><strong>High-tech:</strong> Platinum Group Elements, Vanadium</li>
+                    </ul>
+                </div>
+                
+                <div class="challenge-card">
+                    <h4>Himalayan Region</h4>
+                    <p>Unexplored areas with potential for Cu-Mo-Au mineralization:</p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                        <li>Askot, Barmatiya, Dhanpur-Pokhri-Mohankhal (Uttarakhand)</li>
+                        <li>Alumina-rich alteration assemblages indicating sulphide potential</li>
+                        <li>Difficult terrain and accessibility issues</li>
+                    </ul>
+                </div>
+                
+                <div class="challenge-card">
+                    <h4>Marine Exploration</h4>
+                    <p>Vast potential in Territorial Waters and EEZ:</p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                        <li>Phosphate and lime muds off coast</li>
+                        <li>REE + Thorium bearing heavy minerals</li>
+                        <li>Co-Ni-Mn-Fe nodules on ocean floor</li>
+                        <li>Ninety Degree East Ridge mineral muds</li>
+                        <li>Currently limited to 1-2m depth sampling</li>
+                    </ul>
+                </div>
+                
+                <h3 style="margin-top: 2rem;">Solutions & Initiatives</h3>
+                <div class="info-box">
+                    <h4>UNCOVER (India) Projects</h4>
+                    <p>Two pilot projects launched following NMEP 2016:</p>
+                    <div style="margin-top: 1rem;">
+                        <h5 style="color: #3498db;">Project 1: Aravalli & Bundelkhand Cratons</h5>
+                        <p>Searching for concealed deposits below unclassified sediments in Rajasthan, MP, UP</p>
+                        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                            <li>Integration of multi-disciplinary data</li>
+                            <li>Regolith characterization using ASTER</li>
+                            <li>Computation of depth to basement</li>
+                            <li>Predictive geological mapping</li>
+                        </ul>
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <h5 style="color: #3498db;">Project 2: Dharwar Cratons</h5>
+                        <p>Deep Crustal Mapping across Western and Eastern Dharwar Cratons in AP & Karnataka</p>
+                        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                            <li>Deep Seismic Reflection Survey (DSRS)</li>
+                            <li>Magneto-telluric surveys</li>
+                            <li>Crustal architecture mapping</li>
+                            <li>Delineating large structures</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="info-box">
+                    <h4>Regional Mineral Targeting (RMT) Projects</h4>
+                    <p>Large area (>3000 sq. km) studies for enhancing deposit discovery:</p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                        <li><strong>Methodology:</strong> Mineral system approach at regional scale</li>
+                        <li><strong>Data Integration:</strong> Historical + baseline + exploration data</li>
+                        <li><strong>Focus:</strong> Distal footprints of mineral systems</li>
+                        <li><strong>Deliverables:</strong> Potential zones for G4 stage exploration</li>
+                        <li><strong>Technology:</strong> Predictive modeling and depth maps</li>
+                    </ul>
+                </div>
+                
+                <div class="info-box">
+                    <h4>Technology Solutions</h4>
+                    <ul style="margin-left: 1.5rem;">
+                        <li><strong>Aerogeophysical Surveys:</strong> NAGPM covering entire country</li>
+                        <li><strong>Geochemical Mapping:</strong> NGCM with 60 elements analysis</li>
+                        <li><strong>Geophysical Mapping:</strong> NGPM with gravity & magnetic data</li>
+                        <li><strong>Advanced Methods:</strong> AEM, EM, Seismic, MT surveys</li>
+                        <li><strong>Data Integration:</strong> Multi-disciplinary approach</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <!-- Mineral Belts Section -->
+            <section id="belts" class="content-section">
+                <h2>Major Mineral Belts of India</h2>
+                
+                <div style="display: grid; gap: 1rem;">
+                    <div class="info-box">
+                        <h4>Eastern Belt</h4>
+                        <p><strong>States:</strong> Jharkhand, Odisha, West Bengal</p>
+                        <p><strong>Minerals:</strong> Coal, Iron ore, Manganese, Chromite, PGE, Nickel, Gold, Mica, Limestone, Bauxite, Copper</p>
+                        <p>Known as India's Iron and Steel Belt - richest mineral region.</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>Central Belt</h4>
+                        <p><strong>States:</strong> Chhattisgarh, MP, AP, Telangana, Maharashtra</p>
+                        <p><strong>Minerals:</strong> Bauxite, Manganese, Iron ore, Copper, Zinc, Gold, Diamond, Uranium</p>
+                        <p>Second largest mineral belt in the country.</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>Southern Belt</h4>
+                        <p><strong>States:</strong> AP, Goa, Karnataka, Tamil Nadu, Kerala</p>
+                        <p><strong>Minerals:</strong> Gold, Iron ore, Manganese, PGE, Chromite, Bauxite, REE, Tungsten</p>
+                        <p>Rich in greenstone belts and kimberlite fields.</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>North Western Belt</h4>
+                        <p><strong>States:</strong> Rajasthan, Gujarat</p>
+                        <p><strong>Minerals:</strong> Lead, Zinc, Copper, Gold, Uranium, Mica, Salt, Marble, Limestone</p>
+                        <p>Rich in non-ferrous minerals and fertilizer minerals.</p>
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="showModal('all-belts')">View All 54 Mineral Belts</button>
+            </section>
+            
+            <!-- Future Initiatives Section -->
+            <section id="future" class="content-section">
+                <h2>Future Initiatives</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                        <h3>NMEP 2016</h3>
+                        <p>National Mineral Exploration Policy</p>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+                        <h3>12 Entities</h3>
+                        <p>Notified for exploration activities</p>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">
+                        <h3>NAGPM</h3>
+                        <p>National Aerogeophysical Mapping</p>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #fa709a, #fee140);">
+                        <h3>60 Elements</h3>
+                        <p>Analyzed in NGCM program</p>
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 2rem;">Key Focus Areas</h3>
+                <ul style="margin-left: 2rem;">
+                    <li>Deep-seated and concealed deposits exploration</li>
+                    <li>Strategic and critical minerals</li>
+                    <li>Clean energy minerals (Li, Co, Ni, REE)</li>
+                    <li>Marine mineral exploration</li>
+                    <li>Integration of multi-disciplinary data</li>
+                    <li>International collaboration and technology transfer</li>
+                </ul>
+                
+                <div class="info-box" style="margin-top: 2rem;">
+                    <h4>Baseline Data Programs</h4>
+                    <ul style="margin-left: 1.5rem;">
+                        <li><strong>NGCM:</strong> National Geochemical Mapping (60 elements, 2km x 2km grid)</li>
+                        <li><strong>NGPM:</strong> National Geophysical Mapping (Gravity & Magnetic data)</li>
+                        <li><strong>NAGPM:</strong> National Aerogeophysical Mapping (entire country in phases)</li>
+                    </ul>
+                </div>
+                
+                <h3 style="margin-top: 2rem;">Institutions Formed from GSI's Work</h3>
+                <div class="info-box">
+                    <h4>Government Organizations</h4>
+                    <ul style="margin-left: 1.5rem;">
+                        <li><strong>1948:</strong> Indian Bureau of Mines (IBM)</li>
+                        <li><strong>1949:</strong> Atomic Minerals Division (AMD) - discovered Jaduguda U (1951)</li>
+                        <li><strong>1955:</strong> Oil and Natural Gas Commission (ONGC)</li>
+                        <li><strong>1972:</strong> Central Ground Water Board (CGWB)</li>
+                        <li><strong>1972:</strong> Mineral Exploration Corporation Limited (MECL)</li>
+                    </ul>
+                </div>
+                
+                <div class="info-box">
+                    <h4>Public Sector Mining Companies (formed based on GSI discoveries)</h4>
+                    <ul style="margin-left: 1.5rem;">
+                        <li><strong>1956:</strong> Coal India Limited (CIL) - for coal mining</li>
+                        <li><strong>1956:</strong> Neyveli Lignite Corporation (NLC) - for Tamil Nadu lignite</li>
+                        <li><strong>1958:</strong> National Mineral Development Corporation (NMDC) - for iron ore</li>
+                        <li><strong>1966:</strong> Hindustan Zinc Limited (HZL) - for Rajasthan zinc</li>
+                        <li><strong>1967:</strong> Hindustan Copper Limited (HCL) - for Khetri copper</li>
+                        <li><strong>1981:</strong> National Aluminium Corporation Limited (NALCO) - for Odisha bauxite</li>
+                    </ul>
+                </div>
+                
+                <h3 style="margin-top: 2rem;">Entities Notified for Exploration (MMDR Act 2015)</h3>
+                <div class="info-box">
+                    <ol style="margin-left: 1.5rem;">
+                        <li>Rashtriya Ispat Nigam Ltd.</li>
+                        <li>Steel Authority of India Ltd.</li>
+                        <li>National Mineral Development Corporation Ltd.</li>
+                        <li>Kudremukh Iron Ore Company Ltd.</li>
+                        <li>Manganese Ore India Ltd.</li>
+                        <li>Chhattisgarh Mineral Development Corporation Ltd.</li>
+                        <li>Madhya Pradesh State Mining Corporation Ltd.</li>
+                        <li>Andhra Pradesh State Mining Corporation Ltd.</li>
+                        <li>Gujarat Mineral Development Corporation (GMDC) Ltd.</li>
+                        <li>Singareni Collieries Company Ltd.</li>
+                        <li>Telangana State Mineral Development Corporation Ltd.</li>
+                        <li>Central Mine Planning & Design Institute Ltd (CMPDIL)</li>
+                    </ol>
+                </div>
+                
+                <h3 style="margin-top: 2rem;">Auctioned Mineral Blocks (G2/G3 Stage)</h3>
+                <div class="info-box">
+                    <p>Under MEMC Rules 2015, GSI has handed over numerous blocks for auction. Some examples:</p>
+                    <table class="minerals-table" style="margin-top: 1rem;">
+                        <thead>
+                            <tr>
+                                <th>State</th>
+                                <th>Block Name</th>
+                                <th>Mineral</th>
+                                <th>Stage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Chhattisgarh</td>
+                                <td>Ghoraburani-Sagmeta</td>
+                                <td>Iron Ore</td>
+                                <td>G2</td>
+                            </tr>
+                            <tr>
+                                <td>Karnataka</td>
+                                <td>Chikkankodkond</td>
+                                <td>Manganese</td>
+                                <td>G3</td>
+                            </tr>
+                            <tr>
+                                <td>Jharkhand</td>
+                                <td>Karampada</td>
+                                <td>Gold</td>
+                                <td>G3</td>
+                            </tr>
+                            <tr>
+                                <td>Odisha</td>
+                                <td>Gandhalpada South-East</td>
+                                <td>Iron Ore</td>
+                                <td>G2</td>
+                            </tr>
+                            <tr>
+                                <td>Rajasthan</td>
+                                <td>Toda-Ramliyas</td>
+                                <td>Basemetal</td>
+                                <td>G3</td>
+                            </tr>
+                            <tr>
+                                <td>Gujarat</td>
+                                <td>Sheriyaj Block</td>
+                                <td>Limestone</td>
+                                <td>G2</td>
+                            </tr>
+                            <tr>
+                                <td>Meghalaya</td>
+                                <td>Five Blocks</td>
+                                <td>Limestone</td>
+                                <td>G2/G3</td>
+                            </tr>
+                            <tr>
+                                <td>Andhra Pradesh</td>
+                                <td>Tadutla & CAK Blocks</td>
+                                <td>Limestone</td>
+                                <td>G2</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Modals -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+    
+    <script>
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Add active class to clicked nav item
+            event.target.classList.add('active');
+        }
+        
+        function searchContent() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const sections = document.querySelectorAll('.content-section');
+            
+            sections.forEach(section => {
+                const text = section.textContent.toLowerCase();
+                const elements = section.querySelectorAll('p, li, td, h3, h4');
+                
+                elements.forEach(element => {
+                    const elementText = element.textContent.toLowerCase();
+                    if (searchTerm && elementText.includes(searchTerm)) {
+                        // Highlight matching text
+                        const regex = new RegExp(searchTerm, 'gi');
+                        element.innerHTML = element.textContent.replace(regex, match => 
+                            `<span style="background: yellow; font-weight: bold;">${match}</span>`
+                        );
+                    } else if (!searchTerm) {
+                        // Remove highlighting
+                        element.innerHTML = element.textContent;
+                    }
+                });
+            });
+        }
+        
+        function showModal(type) {
+            const modal = document.getElementById('modal');
+            const modalBody = document.getElementById('modal-body');
+            
+            if (type === 'document-info') {
+                modalBody.innerHTML = `
+                    <h3>Document Information</h3>
+                    <div class="info-box">
+                        <p><strong>Title:</strong> Mineral Exploration in India at a Glance</p>
+                        <p><strong>Publisher:</strong> Geological Survey of India</p>
+                        <p><strong>Publication Date:</strong> July 2018</p>
+                        <p><strong>Pages:</strong> 80</p>
+                        <p><strong>Coverage:</strong> Pre-Independence to 2017</p>
+                    </div>
+                    <h4 style="margin-top: 1.5rem;">Document Structure</h4>
+                    <ul style="margin-left: 1.5rem;">
+                        <li>Part A: Chronological Advancement in Mineral Exploration</li>
+                        <li>Part B: Greenfield, Brownfield Exploration and Challenges</li>
+                        <li>Comprehensive tables of mineral occurrences by state</li>
+                        <li>Maps and geological data</li>
+                    </ul>
+                `;
+            } else if (type === 'all-discoveries') {
+                modalBody.innerHTML = `
+                    <h3>Complete List of Major Discoveries (1947-2017)</h3>
+                    <p>GSI has made 77+ major discoveries since independence. Key highlights by period:</p>
+                    
+                    <h4 style="margin-top: 1rem;">Pre-Independence Era</h4>
+                    <ul style="margin-left: 1.5rem;">
+                        <li>Major coalfields: Raniganj, Jharia, Bokaro, Giridih</li>
+                        <li>Iron-ore deposits leading to Tata Steel foundation</li>
+                        <li>Manganese deposits of Central India</li>
+                        <li>Salem chromite & magnesite (1891)</li>
+                    </ul>
+                    
+                    <h4 style="margin-top: 1rem;">Post-Independence (1947-1999)</h4>
+                    <div style="max-height: 300px; overflow-y: auto;">
+                        <ul style="margin-left: 1.5rem;">
+                            <li>1947: Khetri Copper (94.8 MT) - led to HCL formation</li>
+                            <li>1949: Dalli-Rajhara Iron (245 MT)</li>
+                            <li>1956: Hutti Gold (>3,500 kg)</li>
+                            <li>1959: Bailadila Iron (494.8 MT)</li>
+                            <li>1962: Sukinda Chromite (189 MT)</li>
+                            <li>1966: Malanjkhand Copper (236.4 MT)</li>
+                            <li>1968: Wajrakarur Diamond (141,728 carats)</li>
+                            <li>1975: East Coast Bauxite (2,000 MT) - led to NALCO</li>
+                            <li>1988: Nagaur Potash (2,475 MT)</li>
+                            <li>1990: Bhukia Gold (83.6 MT ore)</li>
+                            <li>1992: Litang Valley Limestone (8,116 MT)</li>
+                            <li>1993: Baula-Nausahi PGM (14.2 MT)</li>
+                            <li>1995: Beku Cesium (0.12 MT)</li>
+                            <li>100+ Kimberlite pipes (24 diamondiferous)</li>
+                        </ul>
+                    </div>
+                    
+                    <h4 style="margin-top: 1rem;">2000-2017 Discoveries</h4>
+                    <ul style="margin-left: 1.5rem;">
+                        <li>Coal resources enhanced by 36.1 billion tonnes</li>
+                        <li>Lignite resources increased by 3 billion tonnes</li>
+                        <li>Multiple PGE occurrences</li>
+                        <li>REE in carbonatite complexes</li>
+                        <li>Deep-seated deposits through NAGPM</li>
+                    </ul>
+                `;
+            } else if (type === 'all-belts') {
+                modalBody.innerHTML = `
+                    <h3>All 54 Metallogenic Zones/Belts of India</h3>
+                    <div style="max-height: 400px; overflow-y: auto;">
+                        <h4>Rajasthan Belts</h4>
+                        <ul style="margin-left: 1.5rem;">
+                            <li>1. Khetri Cu belt</li>
+                            <li>2. Ahirwala-Baleswar Cu belt</li>
+                            <li>3. Alwar-Kalajoda-Golbadsahpur Cu zone</li>
+                            <li>4. Khankhera Cu belt</li>
+                            <li>5. Sawar Pb-Zn belt</li>
+                            <li>6. Bhilwara basemetal province (4 sub-belts)</li>
+                            <li>7. Zawar Pb-Zn belt</li>
+                            <li>8. Padar-Ki-Pal Cu zone</li>
+                            <li>9. Jhakra-Parsola Pb-Zn-Cu belt (incl. Bhukia Au)</li>
+                            <li>12. Balda-Dewa ka Bera WO3 belt</li>
+                            <li>13. Bar Babra Tungsten belt</li>
+                        </ul>
+                        
+                        <h4>Southern India Belts</h4>
+                        <ul style="margin-left: 1.5rem;">
+                            <li>14. Cuddapah Pb-Zn-Cu-Ba province (4 sub-belts)</li>
+                            <li>15. Kolar-Ramgiri-Hutti Muski Au province</li>
+                            <li>16. Sandur Fe-Mn-Au province</li>
+                            <li>17. Chitradurga polymetallic zone</li>
+                            <li>22. Eastern Ghat Al-Mn province</li>
+                            <li>24. Bhabani-Harur-Uttargarai Mo belt</li>
+                            <li>53. Sittampundi PGE complex</li>
+                        </ul>
+                        
+                        <h4>Eastern India Belts</h4>
+                        <ul style="margin-left: 1.5rem;">
+                            <li>34. Bonai-Noamandi-Jamda Fe-Mn province</li>
+                            <li>35. Garumahisani Fe-Au belt</li>
+                            <li>36. Singhbhum Cu-U-Apatite belt</li>
+                            <li>39. Baula-Nausahi PGE-Cr belt</li>
+                            <li>41. Sukinda-Nausahi PGE-Cr belt</li>
+                            <li>42. Bihar-Mica-Nb-Ta-Be belt</li>
+                        </ul>
+                        
+                        <h4>Central India Belts</h4>
+                        <ul style="margin-left: 1.5rem;">
+                            <li>28. Malanjkhand Cu belt</li>
+                            <li>29. Sausar Mn zone</li>
+                            <li>30. Bailadilla Fe belt</li>
+                            <li>43. Bastar-Malkangiri Pegmatite province</li>
+                            <li>49. South Raipur Kimberlite belt</li>
+                            <li>50. Bastar Kimberlite zone</li>
+                        </ul>
+                        
+                        <h4>Others</h4>
+                        <ul style="margin-left: 1.5rem;">
+                            <li>47. Goa Fe-Mn belt</li>
+                            <li>51. Krishna Lamproite zone</li>
+                            <li>52. Tosham Sn belt (Haryana)</li>
+                            <li>And many more specialized belts...</li>
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            modal.style.display = 'flex';
+        }
+        
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('modal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
